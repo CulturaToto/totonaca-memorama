@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+  <html lang="es">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Memorama Totonaca</title>
+    <style>
+      * { box-sizing: border-box; margin: 0; padding: 0; }
+
+      body {
+        font-family: Arial, sans-serif;
+        background-color: #1a0a00;
+        color: #fff8ee;
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+      }
+
+      .pantalla {
+        display: none;
+        flex-direction: column;
+        align-items: center;
+        gap: 16px;
+        width: 100%;
+        max-width: 420px;
+      }
+      .pantalla.activa { display: flex; }
+
+      h1 {
+        font-size: 28px;
+        color: #d4a017;
+        text-align: center;
+      }
+
+      h2 {
+        font-size: 20px;
+        color: #d4a017;
+        text-align: center;
+      }
+
+      p {
+        font-size: 14px;
+        text-align: center;
+        color: #f5e6c8;
+        opacity: 0.8;
+        line-height: 1.6;
+      }
+
+      .btn {
+        width: 100%;
+        max-width: 260px;
+        padding: 14px;
+        border: none;
+        border-radius: 8px;
+        font-size: 15px;
+        cursor: pointer;
+        font-family: Arial, sans-serif;
+      }
+
+      .btn-rojo {
+        background-color: #c0392b;
+        color: white;
+      }
+
+      .btn-borde {
+        background-color: transparent;
+        color: #d4a017;
+        border: 2px solid #d4a017;
+      }
+
+      .btn:hover { opacity: 0.85; }
+
+      .nivel-btn {
+        width: 100%;
+        padding: 16px;
+        border-radius: 10px;
+        border: 2px solid;
+        background: transparent;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        font-family: Arial, sans-serif;
+      }
+
+      .nivel-btn .icono { font-size: 30px; }
+      .nivel-btn .info { text-align: left; }
+      .nivel-btn .nombre { font-size: 16px; font-weight: bold; display: block; }
+      .nivel-btn .desc { font-size: 12px; color: #f5e6c8; display: block; }
+
+      .nivel-btn.facil { border-color: #4caf50; color: #4caf50; }
+      .nivel-btn.medio { border-color: #d4a017; color: #d4a017; }
+      .nivel-btn.dificil { border-color: #c0392b; color: #c0392b; }
+      .nivel-btn:hover { opacity: 0.8; }
+
+      .encabezado {
+        display: flex;
+        gap: 10px;
+        width: 100%;
+      }
+
+      .caja-stat {
+        flex: 1;
+        background-color: rgba(212,160,23,0.1);
+        border: 1px solid rgba(212,160,23,0.3);
+        border-radius: 8px;
+        padding: 8px;
+        text-align: center;
+      }
+
+      .caja-stat .etiqueta {
+        font-size: 10px;
+        color: #d4a017;
+        display: block;
+        letter-spacing: 1px;
+      }
+
+      .caja-stat .valor {
+        font-size: 20px;
+        display: block;
+      }
+
+      .tablero {
+        display: grid;
+        gap: 8px;
+        width: 100%;
+      }
+
+      .carta {
+        aspect-ratio: 3/4;
+        cursor: pointer;
+        border-radius: 8px;
+        border: 2px solid #d4a017;
+        background-color: #3d1a0a;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 22px;
+        transition: transform 0.15s;
+        user-select: none;
+      }
+
+      .carta:hover { transform: scale(1.04); }
+
+      .carta.volteada {
+        background-color: #f5e6c8;
+        border-color: #5d3a1a;
+        flex-direction: column;
+        gap: 4px;
+        cursor: default;
+      }
+
+      .carta.volteada:hover { transform: none; }
+
+      .carta .emoji { font-size: clamp(18px, 5vw, 30px); }
+      .carta .nombre-carta {
+        font-size: clamp(7px, 1.8vw, 10px);
+        color: #5d3a1a;
+        font-weight: bold;
+        text-align: center;
+        padding: 0 3px;
+        line-height: 1.2;
+      }
+
+      .carta.encontrada {
+        background-color: #c8e6c9;
+        border-color: #4caf50;
+        cursor: default;
+        opacity: 0.8;
+      }
+
+      .carta.reverso::before { content: '🌀'; }
+
+      .puntuacion-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+        width: 100%;
+      }
+
+      .punt-item {
+        background-color: rgba(212,160,23,0.1);
+        border: 1px solid rgba(212,160,23,0.3);
+        border-radius: 10px;
+        padding: 14px 10px;
+        text-align: center;
+      }
+
+      .punt-item .numero {
+        font-size: 26px;
+        color: #d4a017;
+        display: block;
+      }
+
+      .punt-item .etiq {
+        font-size: 11px;
+        color: #f5e6c8;
+        display: block;
+        margin-top: 4px;
+        letter-spacing: 1px;
+      }
+
+      .mensaje-cultural {
+        border: 1px solid rgba(212,160,23,0.4);
+        border-radius: 10px;
+        padding: 16px;
+        width: 100%;
+      }
+
+      .mensaje-cultural p {
+        font-style: italic;
+      }
+
+      .mensaje-cultural .fuente {
+        color: #d4a017;
+        font-size: 12px;
+        margin-top: 8px;
+        font-style: normal;
+        font-weight: bold;
+      }
+    </style>
+  </head>
+  <body>
+
+  <div id="inicio" class="pantalla activa">
+    <div style="font-size: 60px; text-align: center;">🎮</div>
+    <h1>Memorama de la Cultura Totonaca</h1>
+    <p>Cobaep Plantel 10 Huauchinango</p>
+    <hr style="border-color: rgba(212,160,23,0.3); width: 80%;">
+    <button class="btn btn-rojo" onclick="mostrarPantalla('dificultad')">Jugar</button>
+    <button class="btn btn-borde" onclick="mostrarPantalla('instrucciones')">Lee las instrucciones</button>
+    <button class="btn btn-borde" onclick="mostrarPantalla('creditos')">Créditos</button>
+  </div>
+
+  <div id="instrucciones" class="pantalla">
+    <h2>¿Cómo se juega?</h2>
+    <p>
+      1. Toca una carta para verla.<br>
+      2. Toca otra carta para buscar su par.<br>
+      3. Si son iguales, quedan descubiertas.<br>
+      4. Si no, se vuelven a tapar.<br>
+      5. Gana al encontrar todos los pares.<br><br>
+      RECUERDA QUE:
+    </p>
+    <p style="color:#d4a017;">Menos movimientos es igual a más puntos.</p>
+    <button class="btn btn-rojo" onclick="mostrarPantalla('inicio')">Entendido</button>
+  </div>
+
+  <div id="dificultad" class="pantalla">
+    <h2>Selecciona la dificultad</h2>
+    <button class="nivel-btn facil" onclick="iniciarJuego('facil')">
+      <span class="icono">⭐</span>
+      <div class="info">
+        <span class="nombre">Facil</span>
+        <span class="desc">8 cartas · 4 pares · sin tiempo</span>
+      </div>
+    </button>
+    <button class="nivel-btn medio" onclick="iniciarJuego('medio')">
+      <span class="icono">⭐⭐</span>
+      <div class="info">
+        <span class="nombre">Medio</span>
+        <span class="desc">16 cartas · 8 pares · 3 minutos</span>
+      </div>
+    </button>
+    <button class="nivel-btn dificil" onclick="iniciarJuego('dificil')">
+      <span class="icono">⭐⭐⭐</span>
+      <div class="info">
+        <span class="nombre">Difícil</span>
+        <span class="desc">24 cartas · 12 pares · 2 minutos</span>
+      </div>
+    </button>
+    <button class="btn btn-borde" onclick="mostrarPantalla('inicio')">Regresar</button>
+  </div>
+
+  <div id="juego" class="pantalla">
+    <div class="encabezado">
+      <div class="caja-stat">
+        <span class="etiqueta">TIEMPO</span>
+        <span class="valor" id="tiempo-display">--</span>
+      </div>
+      <div class="caja-stat">
+        <span class="etiqueta">MOVIMIENTOS</span>
+        <span class="valor" id="movimientos-display">0</span>
+      </div>
+      <div class="caja-stat">
+        <span class="etiqueta">PARES</span>
+        <span class="valor" id="pares-display">0</span>
+      </div>
+    </div>
+    <div class="tablero" id="tablero"></div>
+  </div>
+
+  <div id="victoria" class="pantalla">
+    <div style="font-size: 70px; text-align: center;"></div>
+    <h1>GANASTE</h1>
+    <p id="victoria-nivel">Nivel completado</p>
+
+    <div class="puntuacion-grid">
+      <div class="punt-item">
+        <span class="numero" id="v-tiempo">0</span>
+        <span class="etiq">segundos</span>
+      </div>
+      <div class="punt-item">
+        <span class="numero" id="v-movimientos">0</span>
+        <span class="etiq">movimientos</span>
+      </div>
+      <div class="punt-item">
+        <span class="numero" id="v-pares">0</span>
+        <span class="etiq">pares</span>
+      </div>
+      <div class="punt-item">
+        <span class="numero" id="v-puntos">0</span>
+        <span class="etiq">puntos</span>
+      </div>
+    </div>
+
+    <div class="mensaje-cultural">
+      <p id="texto-cultural">...</p>
+      <p class="fuente" id="fuente-cultural">Cultura Totonaca</p>
+    </div>
+
+    <button class="btn btn-rojo" onclick="mostrarPantalla('dificultad')">Jugar de nuevo</button>
+    <button class="btn btn-borde" onclick="mostrarPantalla('inicio')">Inicio</button>
+  </div>
+
+  <div id="creditos" class="pantalla">
+    <div style="font-size: 50px; text-align: center;">🏆</div>
+    <h2>Créditos</h2>
+    <div class="mensaje-cultural" style="text-align: left;">
+      <p style="text-align: left; opacity: 1; margin-bottom: 8px;"><strong style="color:#d4a017;">Integrantes del equipo:</strong></p>
+      <p style="text-align: left; opacity: 1; line-height: 2;">
+        👤 Pamela Aneliss Vite De Dios.<br>
+        👤 Daniel Espinosa Sánchez.<br>
+        👤 Iris Celene Santos Cabrera.<br>
+        👤 Santos Cruz Liliana.<br>
+        👤 Israel Cortes Martinez.<br>
+        👤 Dominguez Martinez Ailyn.<br>
+        👤 Jeremy Alexander Villegas Monroy.
+      </p>
+    </div>
+    <div class="mensaje-cultural">
+      <p style="opacity: 1;"><strong style="color:#d4a017;">Materia:</strong> Informática</p>
+      <p style="opacity: 1; margin-top: 6px;"><strong style="color:#d4a017;">Institución:</strong> COBAEP Plantel 10 Huauchinango</p>
+      <p style="opacity: 1; margin-top: 6px;"><strong style="color:#d4a017;">Fecha:</strong> 15 de junio de 2026</p>
+    </div>
+    <button class="btn btn-rojo" onclick="mostrarPantalla('inicio')">Regresar</button>
+  </div>
+
+  <script>
+    var CARTAS = [
+      { id: 1,  emoji: '🌀', nombre: 'Danza Voladores' },
+      { id: 2,  emoji: '🏛️', nombre: 'El Tajín' },
+      { id: 3,  emoji: '🌽', nombre: 'Milpa Sagrada' },
+      { id: 4,  emoji: '🦅', nombre: 'Águila Totonaca' },
+      { id: 5,  emoji: '🎋', nombre: 'Palo Volador' },
+      { id: 6,  emoji: '🌺', nombre: 'Flor de Cempoal' },
+      { id: 7,  emoji: '🎭', nombre: 'Máscara Ritual' },
+      { id: 8,  emoji: '⚡', nombre: 'Dios del Trueno' },
+      { id: 9,  emoji: '🐦', nombre: 'Quetzal' },
+      { id: 10, emoji: '🏺', nombre: 'Cerámica' },
+      { id: 11, emoji: '☀️', nombre: 'Sol Totonaco' },
+      { id: 12, emoji: '🌙', nombre: 'Luna Sagrada' },
+    ];
+
+    var MENSAJES = [
+      { texto: 'El Tajín fue la capital del pueblo Totonaca y tiene 365 nichos en su Pirámide de los Nichos, uno por cada día del año.', fuente: 'Zona Arqueológica de El Tajín' },
+      { texto: 'La Danza de los Voladores es Patrimonio Cultural Inmaterial de la Humanidad desde 2009, declarado por la UNESCO.', fuente: 'UNESCO, 2009' },
+      { texto: 'Los Totonacos fueron los primeros en cultivar la vainilla, que luego se extendió por todo el mundo.', fuente: 'Historia del Totonacapan' },
+      { texto: 'La palabra Totonaca significa en su idioma "tres corazones", por sus tres ciudades principales.', fuente: 'Lengua Totonaca' },
+    ];
+
+    var NIVELES = {
+      facil:   { pares: 4,  columnas: 4, tiempo: 0,   nombre: 'Fácil' },
+      medio:   { pares: 8,  columnas: 4, tiempo: 180, nombre: 'Medio' },
+      dificil: { pares: 12, columnas: 4, tiempo: 120, nombre: 'Difícil' },
+    };
+
+    var nivelActual, cartasTablero, volteasActivas, movimientos, paresEncontrados, paresTotal;
+    var bloqueado, tiempoRestante, tiempoTranscurrido, intervalo;
+
+    function mostrarPantalla(id) {
+      var pantallas = document.querySelectorAll('.pantalla');
+      for (var i = 0; i < pantallas.length; i++) {
+        pantallas[i].classList.remove('activa');
+      }
+      document.getElementById(id).classList.add('activa');
+      if (id !== 'juego') {
+        clearInterval(intervalo);
+      }
+    }
+
+    function mezclar(arr) {
+      var a = arr.slice();
+      for (var i = a.length - 1; i > 0; i--) {
+        var j = Math.floor(Math.random() * (i + 1));
+        var temp = a[i];
+        a[i] = a[j];
+        a[j] = temp;
+      }
+      return a;
+    }
+
+    function iniciarJuego(nivel) {
+      nivelActual = nivel;
+      var cfg = NIVELES[nivel];
+      paresTotal = cfg.pares;
+      movimientos = 0;
+      paresEncontrados = 0;
+      volteasActivas = [];
+      bloqueado = false;
+      tiempoRestante = cfg.tiempo;
+      tiempoTranscurrido = 0;
+      clearInterval(intervalo);
+
+      var seleccionadas = mezclar(CARTAS).slice(0, paresTotal);
+      var duplicadas = seleccionadas.concat(seleccionadas);
+      cartasTablero = mezclar(duplicadas.map(function(c, i) {
+        return { id: c.id, emoji: c.emoji, nombre: c.nombre, uid: i };
+      }));
+
+      var tablero = document.getElementById('tablero');
+      tablero.innerHTML = '';
+      tablero.style.gridTemplateColumns = 'repeat(' + cfg.columnas + ', 1fr)';
+
+      for (var i = 0; i < cartasTablero.length; i++) {
+        var el = document.createElement('div');
+        el.className = 'carta reverso';
+        el.dataset.idx = i;
+        el.innerHTML = '';
+        el.addEventListener('click', (function(idx) {
+          return function() { tocarCarta(idx); };
+        })(i));
+        tablero.appendChild(el);
+      }
+
+      actualizarStats();
+      mostrarPantalla('juego');
+
+      if (cfg.tiempo > 0) {
+        document.getElementById('tiempo-display').textContent = formatTiempo(cfg.tiempo);
+        intervalo = setInterval(function() {
+          tiempoRestante--;
+          tiempoTranscurrido++;
+          document.getElementById('tiempo-display').textContent = formatTiempo(tiempoRestante);
+          if (tiempoRestante <= 0) {
+            clearInterval(intervalo);
+            alert('⏰ Se acabó el tiempo. Intenta de nuevo.');
+            mostrarPantalla('dificultad');
+          }
+        }, 1000);
+      } else {
+        document.getElementById('tiempo-display').textContent = '∞';
+        intervalo = setInterval(function() {
+          tiempoTranscurrido++;
+        }, 1000);
+      }
+    }
+
+    function formatTiempo(s) {
+      var m = Math.floor(s / 60);
+      var seg = s % 60;
+      return m + ':' + (seg < 10 ? '0' : '') + seg;
+    }
+
+    function tocarCarta(idx) {
+      if (bloqueado) return;
+      var el = document.querySelectorAll('.carta')[idx];
+      if (!el.classList.contains('reverso')) return;
+      if (volteasActivas.length >= 2) return;
+
+      var carta = cartasTablero[idx];
+      el.classList.remove('reverso');
+      el.classList.add('volteada');
+      el.innerHTML = '<span class="emoji">' + carta.emoji + '</span><span class="nombre-carta">' + carta.nombre + '</span>';
+      volteasActivas.push(idx);
+
+      if (volteasActivas.length === 2) {
+        movimientos++;
+        actualizarStats();
+        bloqueado = true;
+
+        var i1 = volteasActivas[0];
+        var i2 = volteasActivas[1];
+        var c1 = cartasTablero[i1];
+        var c2 = cartasTablero[i2];
+        var els = document.querySelectorAll('.carta');
+
+        setTimeout(function() {
+          if (c1.id === c2.id) {
+            els[i1].classList.add('encontrada');
+            els[i2].classList.add('encontrada');
+            paresEncontrados++;
+            actualizarStats();
+            volteasActivas = [];
+            bloqueado = false;
+            if (paresEncontrados === paresTotal) {
+              setTimeout(mostrarVictoria, 400);
+            }
+          } else {
+            els[i1].classList.remove('volteada');
+            els[i2].classList.remove('volteada');
+            els[i1].classList.add('reverso');
+            els[i2].classList.add('reverso');
+            els[i1].innerHTML = '';
+            els[i2].innerHTML = '';
+            volteasActivas = [];
+            bloqueado = false;
+          }
+        }, 900);
+      }
+    }
+
+    function actualizarStats() {
+      document.getElementById('movimientos-display').textContent = movimientos;
+      document.getElementById('pares-display').textContent = paresEncontrados + '/' + paresTotal;
+    }
+
+    function mostrarVictoria() {
+      clearInterval(intervalo);
+      var cfg = NIVELES[nivelActual];
+      var bonus = cfg.tiempo > 0 ? tiempoRestante * 3 : Math.max(0, 300 - tiempoTranscurrido);
+      var penalizacion = Math.max(0, movimientos - paresTotal) * 5;
+      var puntos = Math.max(0, paresTotal * 100 + bonus - penalizacion);
+
+      document.getElementById('victoria-nivel').textContent = cfg.nombre;
+      document.getElementById('v-tiempo').textContent = tiempoTranscurrido;
+      document.getElementById('v-movimientos').textContent = movimientos;
+      document.getElementById('v-pares').textContent = paresTotal;
+      document.getElementById('v-puntos').textContent = puntos;
+
+      var msg = MENSAJES[Math.floor(Math.random() * MENSAJES.length)];
+      document.getElementById('texto-cultural').textContent = msg.texto;
+      document.getElementById('fuente-cultural').textContent = '— ' + msg.fuente;
+
+      mostrarPantalla('victoria');
+    }
+  </script>
+  </body>
+</html>
